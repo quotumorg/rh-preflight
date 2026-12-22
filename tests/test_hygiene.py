@@ -201,7 +201,7 @@ def test_joint_credit_on_public_surfaces():
     readme = (ROOT / 'README.md').read_text()
     assert readme.splitlines()[2] == 'rh-preflight by [quotum](https://quotum.org) with [HEY Research Lab](https://heyresearch.xyz).'
     manifest = (ROOT / 'plugin.yaml').read_text()
-    assert 'rh-preflight by quotum with HEY Research Lab. Reads builder records and eleven Robinhood Chain projects; rh-preflight applies your approval rules before Hermes Agent acts on chain 4663.' in manifest
+    assert 'rh-preflight by quotum with HEY Research Lab. Reads builder records and twelve Robinhood Chain projects; rh-preflight applies your approval rules before Hermes Agent acts on chain 4663.' in manifest
     assert 'author: quotum, HEY Research Lab' in manifest
     desktop = (ROOT / 'desktop/plugin.js').read_text()
     assert desktop.count('CREDIT = "rh-preflight by quotum with HEY Research Lab"') == 1

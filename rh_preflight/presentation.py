@@ -3,7 +3,7 @@
 import re
 
 PROJECTS = ('HEY', 'Priors', 'Sentinelhood', 'HoodLock', 'Trnch', 'QProof',
-            'Agent Wormhole', 'Hookr', 'Toll', 'Borro', 'Sherwood', 'OffRouter')
+            'Agent Wormhole', 'Hookr', 'Toll', 'Borro', 'Sherwood', 'OffRouter', 'Auspex')
 SILENT = {'unreachable': 'unreachable', 'refused': 'refused',
           'rate_limited': 'rate limited', 'payment_required': 'payment required',
           'timeout': 'unreachable'}
