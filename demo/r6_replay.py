@@ -1,11 +1,13 @@
 """Socket-free 2026-11-09 capture replay. Missing captures are labelled, never invented."""
 import json
+from datetime import datetime
 from pathlib import Path
 from demo.captures import capture_path
 from urllib.parse import parse_qs, urlsplit
 from rh_preflight.card import Card, agent_card
 from rh_preflight.hey import Unavailable
 from rh_preflight.network import Network
+from rh_preflight.policy import evaluate
 from rh_preflight.settings import Settings
 from rh_preflight.sources import chain, hoodlock
 from demo.capture_replay import capture as r5
@@ -69,10 +71,14 @@ def cards():
     network.clients['dexscreener']._read = lambda path, deadline, payload=None: (200, r5('dexscreener-priors.json'))
     network.clients['geckoterminal']._read = lambda path, deadline, payload=None: (200, r5('gecko-token-priors.json'))
     network.clients['toll']._read = lambda path, deadline, payload=None: ((200, r5('toll-check-agent-7622.json')) if payload else (404, r5('toll-markets-stock-priors.json')))
-    base = agent_card(PRIORS, capture('hey-builder_status-addr.json', folder=''))
+    hey = capture('hey-builder_status-addr.json', folder='')
+    base = agent_card(PRIORS, hey)
     # Raw RPC is disabled here: Sentinelhood establishes the displayed identity.
     settings = Settings(sources={name: 'off' for name in network.clients if name not in available})
     priors = network.enrich([base], 'read', {}, settings, all_sources=True)[0]
+    # Decide at capture time: by today's clock the saved ship outgrows quiet_days.
+    decision = evaluate([priors], Settings(), now=datetime.fromisoformat(hey['asOf'].replace('Z', '+00:00')))
+    priors = Card(priors.target, priors.kind, {**priors.data, 'decision': decision})
     # Only NVDA captures are available for these two sources. The HEY identity
     # response for NVDA was not captured and is explicitly left unknown.
     settings = Settings(sources={name: 'off' for name in network.clients if name not in {'borro', 'toll'}})
