@@ -150,7 +150,7 @@ def test_registered_switchable_and_counted():
     client, _ = wire(saved('priors'))
     card = Card(PRIORS, 'network', {'base': Card(PRIORS, 'identifier'), 'sources': [client.lookup(PRIORS)],
                                     'source_settings': {}})
-    assert coverage(card).startswith('12 sources · ')
+    assert coverage(card).startswith('13 sources · ')
     off = Card(PRIORS, 'network', {'base': Card(PRIORS, 'identifier'), 'sources': [],
                                    'source_settings': {'qproof': 'off'}})
     assert 'off: QProof' in coverage(off)
@@ -159,9 +159,9 @@ def test_registered_switchable_and_counted():
 def test_desktop_rows_recorded_before_qproof_keep_eleven_buckets():
     from test_r8 import desktop_eval
     legacy = desktop_eval('buckets(row)', '11 sources · 10 answered · off: Sherwood')
-    assert [b['name'] for b in legacy] == [name for name in PROJECTS if name != 'QProof']
+    assert [b['name'] for b in legacy] == [name for name in PROJECTS if name not in ('QProof', 'Auspex')]
     current = desktop_eval('buckets(row)', '12 sources · 11 answered · off: QProof')
-    assert [b['name'] for b in current] == list(PROJECTS)
+    assert [b['name'] for b in current] == [name for name in PROJECTS if name != 'Auspex']
     assert current[PROJECTS.index('QProof')]['kind'] == 'off'
 
 
