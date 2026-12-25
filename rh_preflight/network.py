@@ -80,7 +80,7 @@ class Network:
         if enabled('hookr') and (swap or all_sources or explicit_hooks):
             reads.extend(('hookr', target, {'is_hook': target in explicit_hooks})
                          for target in dict.fromkeys(pools + targets + sorted(explicit_hooks)))
-        with BudgetPool(max_workers=max(8, len(reads) + len(targets) * 9 + 4)) as pool:
+        with BudgetPool(max_workers=max(8, len(reads) + len(targets) * 10 + 4)) as pool:
             # RPC starts first. Independent registries run while RPC establishes
             # contract presence; only its dependent reads await that result.
             chains = {target: pool.submit(lookup, 'chain', target)

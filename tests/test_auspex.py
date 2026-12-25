@@ -55,11 +55,22 @@ def test_project_token_without_feed_names_its_app_listing():
         'tradable in the Robinhood app since 2026-08-06 · ' + PAGE + CASHCAT)
 
 
-def test_contract_change_is_counted_with_the_latest_note():
+def test_first_deployment_is_not_counted_as_a_change():
     client, _ = wire(saved('has'))
     line = client.lookup(HAS).line
-    assert '1 contract change, latest 2026-12-14: Proxy beacon changed: none → 0xe10b6f6b275de231345c20d14ab812db62151b00' in line
+    assert 'first deployment recorded 2026-12-14 · no contract change recorded by Auspex' in line
+    assert 'none →' not in line
     assert 'no Chainlink feed on record' in line
+
+
+def test_change_after_the_deployment_is_counted_with_the_latest_note():
+    body = saved('has')
+    deployed = next(row for row in body['signs'] if row['kind'] == 'contract')
+    note = 'Proxy beacon changed: 0xe10b → 0xaaaa'
+    body['signs'].append({**deployed, 'at': '2026-12-20T00:00:00Z', 'note': note})
+    client, _ = wire(body)
+    line = client.lookup(HAS).line
+    assert 'first deployment recorded 2026-12-14 · 1 contract change, latest 2026-12-20: ' + note in line
 
 
 def test_token_with_no_record_is_not_for_this_target():

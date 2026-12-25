@@ -5,6 +5,8 @@ from .common import Keyless, Reading, field, plural
 
 DAY = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}(?=T|$)')
 SHA = re.compile(r'[0-9a-f]{7,40}')
+# A proxy slot that starts from none is the token's first deployment, not a change.
+DEPLOYED = re.compile(r'Proxy (?:beacon|implementation) changed: none ')
 
 
 def day(raw):
@@ -67,7 +69,11 @@ class Client(Keyless):
             parts.append(f"Chainlink feed {field(feed['name'])}" + (f" since {day(added['at'])}" if added else ''))
         else:
             parts.append('no Chainlink feed on record')
-        changes = [row for row in signs if row.get('kind') == 'contract']
+        contract = [row for row in signs if row.get('kind') == 'contract']
+        deployed = [row for row in contract if DEPLOYED.match(str(row.get('note') or ''))]
+        changes = [row for row in contract if row not in deployed]
+        if deployed:
+            parts.append(f"first deployment recorded {min(day(row['at']) for row in deployed)}")
         if changes:
             latest = max(changes, key=lambda row: day(row['at']))
             parts.append(f"{len(changes)} contract {plural(len(changes), 'change')}, latest {day(latest['at'])}: {field(latest.get('note'))}")
